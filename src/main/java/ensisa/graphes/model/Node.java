@@ -90,4 +90,9 @@ public class Node {
         this.fillColor.set(fillColor);
     }
 
+    public void offset(double dx, double dy) {
+        setCenterX(getCenterX() + dx);
+        setCenterY(getCenterY() + dy);
+    }
+
 }

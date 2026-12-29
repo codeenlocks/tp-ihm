@@ -1,0 +1,5 @@
+ensisa/graphes/model/Edge.class
+ensisa/graphes/view/SelectionLayer.class
+ensisa/graphes/tool/SelectTool$State.class
+ensisa/graphes/Selection.class
+ensisa/graphes/tool/SelectTool.class

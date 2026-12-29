@@ -1,59 +1,99 @@
 package ensisa.graphes.tool;
+
 import ensisa.graphes.model.Document;
+import ensisa.graphes.model.Edge;
 import ensisa.graphes.model.Node;
 import ensisa.graphes.view.PreviewLayer;
+import ensisa.graphes.view.SelectionLayer;
+import javafx.scene.Cursor;
+import javafx.scene.input.MouseButton;
 import javafx.scene.input.MouseEvent;
-import javafx.scene.paint.Color;
+
+import java.util.List;
 
 public class DrawTool implements Tool {
     private final Document document;
-    /**Below this length (in pixels), the gesture is considered as degenerate and will be ignored. */
-    private static final double MIN_GESTURE_LENGTH = 5.0;
     private final PreviewLayer preview;
+    private final SelectionLayer selectionLayer;
 
-    /*Segment spéculatif du geste en cours. {@code null} hors geste.*/
+    /** Sommet spéculatif du geste en cours. {@code null} hors geste. */
     private Node draftNode;
+    /** Sommet source lors du tracé d'une arête. {@code null} hors geste. */
+    private Node sourceNode;
 
-    public DrawTool(Document document, PreviewLayer preview) {
+    public DrawTool(Document document, PreviewLayer preview, SelectionLayer selectionLayer) {
         this.document = document;
         this.preview = preview;
+        this.selectionLayer = selectionLayer;
     }
 
-    @Override
-    public void mouseClicked(MouseEvent event) {
-        // Create a new node at the mouse click position
-        Node newNode = new Node();
-        newNode.setCenterX(event.getX());
-        newNode.setCenterY(event.getY());
-        document.addNode(newNode);
-    }
     @Override
     public void mousePressed(MouseEvent event) {
-        draftNode = new Node();
-        draftNode.setCenterX(event.getX());
-        draftNode.setCenterY(event.getY());
-        preview.showPreviewCircle(draftNode);
-    }
-    @Override
-    public void mouseDragged(MouseEvent event) {
-        if (draftNode == null || !event.isPrimaryButtonDown()) {
-            return ;
-        }
-        draftNode.setCenterX(event.getX());
-        draftNode.setCenterY(event.getY());
-
-    }
-    @Override
-    public void mouseReleased(MouseEvent event) {
-        if (draftNode == null) {
+        if (event.getButton() != MouseButton.PRIMARY) {
             return;
         }
-        double dx = event.getX() - draftNode.getCenterX();
-        double dy = event.getY() - draftNode.getCenterY();
-        double distance = Math.sqrt(dx * dx + dy * dy);
-        if (distance >= MIN_GESTURE_LENGTH) {
-            document.addNode(draftNode);
+        Node hitNode = findNodeAt(event.getX(), event.getY());
+        if (hitNode != null) {
+            sourceNode = hitNode;
+            preview.showPreviewEdge(sourceNode, event.getX(), event.getY());
+        } else {
+            draftNode = new Node();
+            draftNode.setCenterX(event.getX());
+            draftNode.setCenterY(event.getY());
+            preview.showPreviewCircle(draftNode);
         }
-        draftNode = null;
+    }
+
+    @Override
+    public void mouseDragged(MouseEvent event) {
+        if (!event.isPrimaryButtonDown()) {
+            return;
+        }
+        if (sourceNode != null) {
+            preview.updatePreviewEdge(event.getX(), event.getY());
+        } else if (draftNode != null) {
+            draftNode.setCenterX(event.getX());
+            draftNode.setCenterY(event.getY());
+        }
+    }
+
+    @Override
+    public void mouseReleased(MouseEvent event) {
+        if (event.getButton() != MouseButton.PRIMARY) {
+            return;
+        }
+        if (sourceNode != null) {
+            preview.clearPreviewEdge();
+            Node targetNode = findNodeAt(event.getX(), event.getY());
+            if (targetNode != null && targetNode != sourceNode) {
+                document.addEdge(new Edge(sourceNode, targetNode));
+            }
+            sourceNode = null;
+        } else if (draftNode != null) {
+            preview.clearPreviewCircle();
+            document.addNode(draftNode);
+            draftNode = null;
+        }
+    }
+
+    @Override
+    public void mouseEntered(MouseEvent event) {
+        preview.getParent().setCursor(Cursor.CROSSHAIR);
+    }
+
+    @Override
+    public void mouseExited(MouseEvent event) {
+        preview.getParent().setCursor(Cursor.DEFAULT);
+    }
+
+    private Node findNodeAt(double x, double y) {
+        List<Node> nodes = document.getNodes();
+        for (int i = nodes.size() - 1; i >= 0; i--) {
+            Node node = nodes.get(i);
+            if (selectionLayer.isPointInNode(x, y, node)) {
+                return node;
+            }
+        }
+        return null;
     }
 }

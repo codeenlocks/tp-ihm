@@ -3,8 +3,13 @@
 <?import javafx.scene.control.Menu?>
 <?import javafx.scene.control.MenuBar?>
 <?import javafx.scene.control.MenuItem?>
+<?import javafx.scene.control.RadioButton?>
+<?import javafx.scene.control.ToggleGroup?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
 <?import javafx.scene.input.KeyCodeCombination?>
 <?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.VBox?>
 
 <BorderPane fx:id="rootPane" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="400.0" prefWidth="600.0" xmlns="http://javafx.com/javafx/27.0.1.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="ensisa.graphes.MainController">
    <top>
@@ -19,7 +24,43 @@
                   </MenuItem>
             </items>
           </Menu>
+          <Menu mnemonicParsing="false" text="Edition">
+            <items>
+              <MenuItem fx:id="deleteMenuItem" mnemonicParsing="false" onAction="#deleteMenuItemAction" text="Supprimer">
+                     <accelerator>
+                        <KeyCodeCombination alt="UP" code="DELETE" control="UP" meta="UP" shift="UP" shortcut="UP" />
+                     </accelerator>
+                  </MenuItem>
+            </items>
+          </Menu>
         </menus>
       </MenuBar>
    </top>
+   <left>
+      <VBox BorderPane.alignment="CENTER">
+         <children>
+            <RadioButton fx:id="selectToolButton" contentDisplay="GRAPHIC_ONLY" mnemonicParsing="false" onAction="#selectToolAction" prefHeight="40.0" prefWidth="40.0" selected="true" text="RadioButton">
+               <toggleGroup>
+                  <ToggleGroup fx:id="toolGroup" />
+               </toggleGroup>
+               <graphic>
+                  <ImageView fitHeight="24.0" fitWidth="24.0" pickOnBounds="true" preserveRatio="true">
+                     <image>
+                        <Image url="@icons/cursorarrow.png" />
+                     </image>
+                  </ImageView>
+               </graphic>
+            </RadioButton>
+            <RadioButton fx:id="drawToolButton" contentDisplay="GRAPHIC_ONLY" mnemonicParsing="false" onAction="#drawToolAction" prefHeight="40.0" prefWidth="40.0" text="RadioButton" toggleGroup="$toolGroup">
+               <graphic>
+                  <ImageView fitHeight="24.0" fitWidth="24.0" pickOnBounds="true" preserveRatio="true">
+                     <image>
+                        <Image url="@icons/pencil.line.png" />
+                     </image>
+                  </ImageView>
+               </graphic>
+            </RadioButton>
+         </children>
+      </VBox>
+   </left>
 </BorderPane>
